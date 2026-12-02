@@ -200,6 +200,44 @@ public class VehicleEditorController implements LookupListener, ActionListener {
         return vehicle;
     }
 
+    /**
+     * the preview's camera controller, which realizes the camera modes; set
+     * when the scene opens
+     */
+    private VehicleCreatorCameraController cameraController;
+
+    /**
+     * @param cameraController the preview's camera controller, which the
+     * camera modes are configured on
+     */
+    public void setCameraController(VehicleCreatorCameraController cameraController) {
+        this.cameraController = cameraController;
+    }
+
+    /**
+     * Switch the preview camera to the given mode: the orbit camera, jME's
+     * chase camera following the vehicle, or the first-person camera at
+     * the vehicle's dash-cam location. Intended for the editor's toolbar
+     * buttons; can be called from any thread.
+     *
+     * @param mode the camera mode to activate
+     */
+    public void setCameraMode(CameraMode mode) {
+        VehicleCreatorCameraController controller = cameraController;
+        if (controller != null) {
+            controller.setMode(mode);
+        }
+    }
+
+    /**
+     * @return the active camera mode, or the orbit mode if the preview has
+     * no camera controller
+     */
+    public CameraMode getCameraMode() {
+        VehicleCreatorCameraController controller = cameraController;
+        return (controller == null) ? CameraMode.ORBIT : controller.getMode();
+    }
+
     public void awtCall() {
         if (selectedSpat == null) {
             return;
@@ -588,6 +626,7 @@ public class VehicleEditorController implements LookupListener, ActionListener {
     public void cleanup() {
         result.removeLookupListener(this);
         toolController.cleanup();
+        cameraController = null;
         if (vehicle != null && vehicle.getWorld() != null) {
             SceneApplication.getApplication().enqueue(() -> {
                 doStopVehicle();
