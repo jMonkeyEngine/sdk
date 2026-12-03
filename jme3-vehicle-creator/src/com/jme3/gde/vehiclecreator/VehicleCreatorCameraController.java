@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2009-2010 jMonkeyEngine
+ *  Copyright (c) 2009-2026 jMonkeyEngine
  *  All rights reserved.
  * 
  *  Redistribution and use in source and binary forms, with or without
@@ -60,12 +60,8 @@ import java.util.logging.Logger;
 public class VehicleCreatorCameraController extends AbstractCameraController {
 
     private static final Logger logger = Logger.getLogger(VehicleCreatorCameraController.class.getName());
-    /**
-     * a 180-degree yaw rotation; jME cameras look along their own -Z axis,
-     * while the vehicles' forward is +Z, so a camera node must be flipped
-     * to look forward
-     */
-    private static final Quaternion flipYaw
+
+    private static final Quaternion dashCamRotation
             = new Quaternion().fromAngleAxis(0, Vector3f.UNIT_Y);
     /**
      * near-plane distance used by the first-person camera, so that the
@@ -251,7 +247,7 @@ public class VehicleCreatorCameraController extends AbstractCameraController {
         dashCamNode.setControlDir(CameraControl.ControlDirection.SpatialToCamera);
         mavVehicle.locateDashCam(tmpVector);
         dashCamNode.setLocalTranslation(tmpVector);
-        dashCamNode.setLocalRotation(flipYaw);
+        dashCamNode.setLocalRotation(dashCamRotation);
         dashCamNode.setEnabled(true);
         vehicleNode.attachChild(dashCamNode);
         // the preview camera's near plane would clip the dashboard and the
