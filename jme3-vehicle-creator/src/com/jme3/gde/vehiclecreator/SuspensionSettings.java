@@ -95,11 +95,27 @@ public class SuspensionSettings {
         stiffness = suspension.getStiffness();
         compression = suspension.getCompressDamping();
         release = suspension.getRelaxDamping();
+        // MaVehicles' Suspension has no travel getter; the value is stored
+        // in the underlying VehicleWheel
+        maxTravelCm = wheel.getVehicleWheel().getMaxSuspensionTravelCm();
         radius = wheel.getDiameter() / 2f;
         friction = wheel.getVehicleWheel().getFrictionSlip();
         rollInfluence = wheel.getVehicleWheel().getRollInfluence();
         maxSteerAngle = wheel.getMaxSteerAngle();
         powerFraction = wheel.getPowerFraction();
+
+        // round-trip the Pacejka coefficients: without this, applying these
+        // settings would replace the wheel's tire model with the defaults.
+        // The same TireSettings instance serves all three tire components.
+        PacejkaTireModel tireModel = wheel.getTireModel();
+        if (tireModel != null) {
+            TireSettings lateral = tireModel.getLateral();
+            tireCoeffC = lateral.getSlipAngleCoefficientC();
+            tireCoeffB = lateral.getSlipAngleCoefficientB();
+            tireCoeffE = lateral.getSlipAngleCoefficientE();
+            tireLoadCoeffKA = lateral.getLoadCoefficientKA();
+            tireLoadCoeffKB = lateral.getLoadCoefficientKB();
+        }
     }
 
     public void loadFromVehicle(Vehicle vehicle) {
