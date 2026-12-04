@@ -28,6 +28,17 @@ public final class EditVehicleAction implements ActionListener {
         if (manager == null) {
             return;
         }
+        // ask up front whether to load the Raceway test track; declining
+        // leaves the scene as it is, so the vehicle can be tested in it
+        Confirmation askTrack = new NotifyDescriptor.Confirmation(
+                "Load the test track (Raceway) for test driving?\n\n"
+                + "Choose \"No\" to keep the scene as it is; a test drive "
+                + "will then run on the scene's own collision shapes.",
+                "Vehicle Editor",
+                NotifyDescriptor.YES_NO_OPTION,
+                NotifyDescriptor.QUESTION_MESSAGE);
+        final boolean loadTrack
+                = DialogDisplayer.getDefault().notify(askTrack) == NotifyDescriptor.YES_OPTION;
         Runnable call = new Runnable() {
 
             public void run() {
@@ -43,7 +54,7 @@ public final class EditVehicleAction implements ActionListener {
                         public void run() {
                             manager.clearCache();
                             VehicleCreatorTopComponent composer = VehicleCreatorTopComponent.findInstance();
-                            composer.openFile(context, (Node) asset);
+                            composer.openFile(context, (Node) asset, loadTrack);
                         }
                     });
                 } else {
