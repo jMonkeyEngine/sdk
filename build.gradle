@@ -67,7 +67,7 @@ dependencies {
     optlibs dep("org.jmonkeyengine:jme3-android-native:$jmeVersion-$jmeVersionTag", true, true)
     optlibs dep("org.jmonkeyengine:jme3-lwjgl3:$jmeVersion-$jmeVersionTag", true, true)
     optlibs dep("com.github.stephengold:Wes:0.8.3", true, true)
-    testdatalibs dep("org.jmonkeyengine:jme3-testdata:$jmeVersion-$jmeVersionTag", false, false)
+    testdatalibs dep("org.jmonkeyengine:jme3-testdata:$jmeTestDataTag", false, false)
     examplelibs dep("org.jmonkeyengine:jme3-examples:$jmeVersion-$jmeVersionTag", false, true)
 }
 
