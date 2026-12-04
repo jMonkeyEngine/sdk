@@ -102,9 +102,15 @@ public class VehicleEditorController implements LookupListener, ActionListener {
     private Vector3f[] connectionLocations;
     private boolean bulletAttached;
     private final List<Geometry> list = new LinkedList<>();
-    private SceneToolController toolController;
+    private final SceneToolController toolController;
     private final Node toolsNode;
     private final BulletAppState bulletState;
+    /**
+     * whether the Raceway test track was loaded into the tools node; when it
+     * was declined, test drives run on the edited scene's own collision
+     * shapes instead
+     */
+    private final boolean trackLoaded;
     private final Result<JmeSpatial> result;
     private boolean testing = false;
     /**
@@ -132,7 +138,7 @@ public class VehicleEditorController implements LookupListener, ActionListener {
      */
     private Transform[] testStartWheelLocals;
 
-    public VehicleEditorController(JmeSpatial jmeRootNode, BinaryModelDataObject currentFileObject) {
+    public VehicleEditorController(JmeSpatial jmeRootNode, BinaryModelDataObject currentFileObject, boolean loadTrack) {
         this.jmeRootNode = jmeRootNode;
         this.currentFileObject = currentFileObject;
         toolsNode = new Node("ToolsNode");
@@ -141,21 +147,24 @@ public class VehicleEditorController implements LookupListener, ActionListener {
         result = Utilities.actionsGlobalContext().lookupResult(JmeSpatial.class);
         result.addLookupListener(this);
         toolsNode.addLight(new DirectionalLight());
-        Node track = (Node) new DesktopAssetManager(true).loadModel("Models/Racetrack/Raceway.j3o");
-        if (track.getChild("Grass").getControl(RigidBodyControl.class) == null) {
-            track.getChild("Grass").addControl(new RigidBodyControl(0f));
-        }
-        if (track.getChild("Road").getControl(RigidBodyControl.class) == null) {
-            track.getChild("Road").addControl(new RigidBodyControl(0f));
-        }
-        if (track.getChild("Wall").getControl(RigidBodyControl.class) == null) {
-            track.getChild("Wall").addControl(new RigidBodyControl(0f));
-        }
-        if (track.getChild("Rumble-Strip").getControl(RigidBodyControl.class) == null) {
-            track.getChild("Rumble-Strip").addControl(new RigidBodyControl(0f));
-        }
+        trackLoaded = loadTrack;
+        if (loadTrack) {
+            Node track = (Node) new DesktopAssetManager(true).loadModel("Models/Racetrack/Raceway.j3o");
+            if (track.getChild("Grass").getControl(RigidBodyControl.class) == null) {
+                track.getChild("Grass").addControl(new RigidBodyControl(0f));
+            }
+            if (track.getChild("Road").getControl(RigidBodyControl.class) == null) {
+                track.getChild("Road").addControl(new RigidBodyControl(0f));
+            }
+            if (track.getChild("Wall").getControl(RigidBodyControl.class) == null) {
+                track.getChild("Wall").addControl(new RigidBodyControl(0f));
+            }
+            if (track.getChild("Rumble-Strip").getControl(RigidBodyControl.class) == null) {
+                track.getChild("Rumble-Strip").addControl(new RigidBodyControl(0f));
+            }
 
-        toolsNode.attachChild(track);
+            toolsNode.attachChild(track);
+        }
         bulletState = new BulletAppState();
     }
 
@@ -277,7 +286,15 @@ public class VehicleEditorController implements LookupListener, ActionListener {
             SceneApplication.getApplication().getStateManager().attach(getBulletState());
             bulletAttached = true;
         }
-        bulletState.getPhysicsSpace().addAll(toolsNode);
+        if (trackLoaded) {
+            bulletState.getPhysicsSpace().addAll(toolsNode);
+        } else {
+            // without the test track, the edited scene's own collision
+            // shapes provide the ground; the vehicle's controls hang
+            // beneath vehicleNode too, but adding an already-added control
+            // is a no-op
+            bulletState.getPhysicsSpace().addAll(vehicleNode);
+        }
         if (vehicle != null) {
             // the test drive starts wherever the vehicle currently sits in
             // the scene; capture that pose so the drive can be reset to it
@@ -285,12 +302,14 @@ public class VehicleEditorController implements LookupListener, ActionListener {
             captureTestStart();
             GlobalAudio globalAudio = () -> 1f;
             vehicle.addToWorld(new EditorWorld(vehicleNode, testStartWorld), globalAudio);
-            // addToWorld warped the vehicle to the drop location; MaVehicles
-            // derives it with a downward ray test that moves the vehicle
-            // far away when nothing is below the drop point (off the
-            // track), so place it directly at the captured pose instead
-            //vehicle.warpAllBodies(testStartWorld.getTranslation(),
-            //        yawAngle(testStartWorld.getRotation()));
+            if (!trackLoaded) {
+                // addToWorld warped the vehicle to the drop location; MaVehicles
+                // derives it with a downward ray test that moves the vehicle
+                // far away when nothing is below the drop point (off the
+                // track), so place it directly at the captured pose instead
+                vehicle.warpAllBodies(testStartWorld.getTranslation(),
+                        yawAngle(testStartWorld.getRotation()));
+            }
             vehicle.startEngine();
         }
         SceneApplication.getApplication().getStateManager().attach(testDriveState);
@@ -363,18 +382,25 @@ public class VehicleEditorController implements LookupListener, ActionListener {
         testing = false;
         accelerating = false;
         SceneApplication.getApplication().getStateManager().detach(testDriveState);
+        final Node rootNode = jmeRootNode.getLookup().lookup(Node.class);
         if (vehicle != null && vehicle.getWorld() != null) {
             vehicle.setAccelerateSignal(0f);
             vehicle.removeFromWorld();
             // reset the vehicle to the pose it had when testing started
             restoreTestStart();
             // keep the vehicle visible in the scene, physics is now off
-            final Node rootNode = jmeRootNode.getLookup().lookup(Node.class);
             if (rootNode != null) {
                 rootNode.attachChild(vehicle.getNode());
             }
         }
-        bulletState.getPhysicsSpace().removeAll(toolsNode);
+        // remove what doTestVehicle added: the test track, or the scene's
+        // own collision shapes (the vehicle's controls are already out of
+        // the space by now, so sweeping them again is a no-op)
+        if (trackLoaded) {
+            bulletState.getPhysicsSpace().removeAll(toolsNode);
+        } else if (rootNode != null) {
+            bulletState.getPhysicsSpace().removeAll(rootNode);
+        }
         if (bulletAttached) {
             SceneApplication.getApplication().getStateManager().detach(getBulletState());
             bulletAttached = false;

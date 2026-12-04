@@ -988,9 +988,17 @@ public final class VehicleCreatorTopComponent extends TopComponent implements Sc
         }
     }
 
-    public void openFile(BinaryModelDataObject file, Node spatial) {
+    /**
+     * Open the given scene in the vehicle creator.
+     *
+     * @param file the scene file being edited
+     * @param spatial the scene's root node
+     * @param loadTrack whether to load the Raceway test track into the
+     * preview for test drives
+     */
+    public void openFile(BinaryModelDataObject file, Node spatial, boolean loadTrack) {
         JmeNode node = NodeUtility.createNode(spatial, false);
-        newEditorController = new VehicleEditorController(node, file);
+        newEditorController = new VehicleEditorController(node, file, loadTrack);
         SceneApplication.getApplication().addSceneListener(this);
         sentRequest = new SceneRequest(this, node, file.getLookup().lookup(ProjectAssetManager.class));
         sentRequest.setWindowTitle("Vehicle Creator");
