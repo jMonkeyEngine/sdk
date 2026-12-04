@@ -296,6 +296,16 @@ public class VehicleEditorController implements LookupListener, ActionListener {
             bulletState.getPhysicsSpace().addAll(vehicleNode);
         }
         if (vehicle != null) {
+            // MaVehicles keeps each wheel's visual scale and physics radius
+            // in lockstep (Wheel.setDiameter sets both), but scaling a wheel
+            // spatial directly, e.g. through the properties window, only
+            // changes the visual; re-sync the physics radii from the scales
+            for (Wheel wheel : vehicle.listWheels()) {
+                float diameter = wheel.getDiameter();
+                if (diameter > 0f) {
+                    wheel.getVehicleWheel().setRadius(diameter / 2f);
+                }
+            }
             // the test drive starts wherever the vehicle currently sits in
             // the scene; capture that pose so the drive can be reset to it
             // (see restoreTestStart and the reset key)
