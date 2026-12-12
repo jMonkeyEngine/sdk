@@ -38,6 +38,11 @@ This leads to:
 
 Here you unfortunately see that the `files()` dependency could not be picked up, the reason seems to be from within gradle, at least it does not appear in `jme3-jbullet`'s dependency list. That is why there was a needed workaround in the xml generation...
 
+## Linking sources and javadoc at runtime
+The library XMLs only help ant-based projects, because there the classpath is built from the `libs.jme3-*.classpath` global libraries. Projects that resolve the same jars differently (e.g. the gradle project templates pull `org.jmonkeyengine:jme3-core` from Maven Central into the gradle cache) never see those library volumes, so "Go to Source" falls back to the decompiled binary.
+
+To link the bundled sources/javadoc regardless of how the jar got onto the classpath, `jme3-core` registers global `SourceForBinaryQueryImplementation`/`JavadocForBinaryQueryImplementation` providers (`com.jme3.gde.core.sources.BundledSourceForBinaryQuery` and `BundledJavadocForBinaryQuery`). For any binary jar root they look up the matching `<name>-sources.jar`/`<name>-javadoc.jar` inside the `libs` folder of the `com.jme3.gde.project.baselibs`/`com.jme3.gde.project.libraries` modules and return it as a `jar:nbinst://...!/` root. No Maven index or download is involved.
+
 ## Flaws / TODOs
 Apart from the automatic generation failing sometimes we have another flaw which is related to the design:  
 Many libraries depend on eachother like nearly all libraries depend on core.
