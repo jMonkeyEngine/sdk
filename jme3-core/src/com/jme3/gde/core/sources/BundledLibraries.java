@@ -36,6 +36,7 @@ import java.net.URL;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.openide.filesystems.FileObject;
 import org.openide.filesystems.URLMapper;
 
 /**
@@ -53,7 +54,7 @@ final class BundledLibraries {
     private static final String[] MODULES = {BASELIBS_MODULE, LIBRARIES_MODULE};
     private static final String LIBS_FOLDER = "libs";
 
-    private static final Map<String, Optional<URL>> ROOT_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, Optional<FileObject>> ROOT_CACHE = new ConcurrentHashMap<>();
 
     private BundledLibraries() {
     }
@@ -64,9 +65,9 @@ final class BundledLibraries {
      *
      * @param binaryRoot binary root URL, e.g. {@code jar:file:/.../x.jar!/}
      * @param classifier {@code -sources} or {@code -javadoc}
-     * @return root URL of the bundled archive, or {@code null} if none exists
+     * @return root of the bundled archive, or {@code null} if none exists
      */
-    static URL findBundledRoot(URL binaryRoot, String classifier) {
+    static FileObject findBundledRoot(URL binaryRoot, String classifier) {
         String jarName = binaryJarName(binaryRoot);
         if (jarName == null) {
             return null;
@@ -96,12 +97,13 @@ final class BundledLibraries {
         return name;
     }
 
-    private static Optional<URL> resolve(String bundledJarName) {
+    private static Optional<FileObject> resolve(String bundledJarName) {
         for (String module : MODULES) {
             try {
                 URL root = new URL("jar:nbinst://" + module + "/" + LIBS_FOLDER + "/" + bundledJarName + "!/");
-                if (URLMapper.findFileObject(root) != null) {
-                    return Optional.of(root);
+                FileObject fo = URLMapper.findFileObject(root);
+                if (fo != null) {
+                    return Optional.of(fo);
                 }
             } catch (MalformedURLException ex) {
                 return Optional.empty();

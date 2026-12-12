@@ -32,11 +32,10 @@
 package com.jme3.gde.core.sources;
 
 import java.net.URL;
-import java.util.Collections;
-import java.util.Set;
 import javax.swing.event.ChangeListener;
 import org.netbeans.api.java.queries.SourceForBinaryQuery;
 import org.netbeans.spi.java.queries.SourceForBinaryQueryImplementation;
+import org.openide.filesystems.FileObject;
 import org.openide.util.lookup.ServiceProvider;
 
 /**
@@ -52,14 +51,14 @@ public final class BundledSourceForBinaryQuery implements SourceForBinaryQueryIm
 
     @Override
     public SourceForBinaryQuery.Result findSourceRoots(URL binaryRoot) {
-        URL root = BundledLibraries.findBundledRoot(binaryRoot, "-sources");
+        FileObject root = BundledLibraries.findBundledRoot(binaryRoot, "-sources");
         if (root == null) {
             return null;
         }
-        Set<URL> roots = Collections.singleton(root);
+        FileObject[] roots = {root};
         return new SourceForBinaryQuery.Result() {
             @Override
-            public Set<URL> getRoots() {
+            public FileObject[] getRoots() {
                 return roots;
             }
 

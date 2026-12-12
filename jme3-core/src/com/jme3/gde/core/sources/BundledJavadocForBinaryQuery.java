@@ -32,11 +32,10 @@
 package com.jme3.gde.core.sources;
 
 import java.net.URL;
-import java.util.Collections;
-import java.util.Set;
 import javax.swing.event.ChangeListener;
 import org.netbeans.api.java.queries.JavadocForBinaryQuery;
 import org.netbeans.spi.java.queries.JavadocForBinaryQueryImplementation;
+import org.openide.filesystems.FileObject;
 import org.openide.util.lookup.ServiceProvider;
 
 /**
@@ -48,15 +47,15 @@ import org.openide.util.lookup.ServiceProvider;
 public final class BundledJavadocForBinaryQuery implements JavadocForBinaryQueryImplementation {
 
     @Override
-    public JavadocForBinaryQuery.Result findJavadocRoots(URL binaryRoot) {
-        URL root = BundledLibraries.findBundledRoot(binaryRoot, "-javadoc");
+    public JavadocForBinaryQuery.Result findJavadoc(URL binaryRoot) {
+        FileObject root = BundledLibraries.findBundledRoot(binaryRoot, "-javadoc");
         if (root == null) {
             return null;
         }
-        Set<URL> roots = Collections.singleton(root);
+        URL[] roots = {root.toURL()};
         return new JavadocForBinaryQuery.Result() {
             @Override
-            public Set<URL> getRoots() {
+            public URL[] getRoots() {
                 return roots;
             }
 
