@@ -71,6 +71,6 @@ public final class TemplateVersions {
     }
 
     public static String getJmeVersion() {
-        return props.getProperty("jmeVersion", "3.9.0-stable");
+        return props.getProperty("jmeVersion", "3.10.0-stable");
     }
 }
