@@ -136,6 +136,11 @@ public class AssetsLookupProvider implements LookupProvider {
                     Exceptions.printStackTrace(io);
                 }
             }
+            if (!assetsProjectName.isPresent()
+                    && prj.getProjectDirectory().getFileObject("assets") != null) {
+                logger.log(Level.FINE, "Found assets folder, extending with ProjectAssetManager");
+                return Lookups.fixed(new ProjectAssetManager(prj, "assets"));
+            }
         } else {
             FileObject assetsProperties = prj.getProjectDirectory().getFileObject("nbproject/project.properties");
             if (assetsProperties != null && assetsProperties.isValid()) {

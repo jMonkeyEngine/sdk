@@ -116,7 +116,14 @@ public final class AngelFontWizardIterator implements WizardDescriptor.Instantia
         int letterSpacing = (Integer) wizard.getProperty("letter_spacing");
 
         Project project = (Project) wizard.getProperty("project");
-        ProjectAssetManager pm = project.getLookup().lookup(ProjectAssetManager.class);
+        ProjectAssetManager pm = project == null ? null : project.getLookup().lookup(ProjectAssetManager.class);
+        if (pm == null && project != null) {
+            if (project.getProjectDirectory().getFileObject("assets") != null) {
+                pm = new ProjectAssetManager(project, "assets");
+            } else if ("assets".equals(project.getProjectDirectory().getName())) {
+                pm = new ProjectAssetManager(project, "");
+            }
+        }
         if (pm == null) {
             Logger.getLogger(AngelFontWizardIterator.class.getName()).log(Level.WARNING, "No ProjectAssetManager found!");
             return Collections.emptySet();
