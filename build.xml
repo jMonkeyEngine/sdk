@@ -64,6 +64,13 @@
                 </tokenfilter>
             </filterchain>
         </loadproperties>
+        <loadproperties srcFile="gradle.properties">
+            <filterchain>
+                <tokenfilter>
+                    <containsstring contains="jmeTestDataTag"/>
+                </tokenfilter>
+            </filterchain>
+        </loadproperties>
         <loadproperties srcFile="build.gradle">
             <filterchain>
                 <tokenfilter>
@@ -78,6 +85,7 @@
                 <replacestring from="@gradleVersion@" to="${gradleVersion}"/>
                 <replacestring from="@jmeVersion@" to="${jmeVersion}"/>
                 <replacestring from="@jmeVersionTag@" to="${jmeVersionTag}"/>
+                <replacestring from="@jmeTestDataTag@" to="${jmeTestDataTag}"/>
             </filterchain>
         </copy>
         <move file="jme3-templates/src/com/jme3/gde/templates/version.filtered.properties" tofile="jme3-templates/src/com/jme3/gde/templates/version.properties"/>
