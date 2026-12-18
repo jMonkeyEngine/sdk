@@ -106,6 +106,7 @@ public class GradleDesktopGameWizardIterator extends AbstractProjectWizardIterat
         Map<String, Object> buildFileBindings = new HashMap<>();
         buildFileBindings.put("name", getWizard().getProperty("name"));
         buildFileBindings.put("jmeVersion", getJmeVersion());
+        buildFileBindings.put("jmeTestDataVersion", TemplateVersions.getJmeTestDataTag());
         buildFileBindings.put("lwjglLibrary", getWizard().getProperty("lwjglLibrary"));
         buildFileBindings.put("guiLibrary", getWizard().getProperty("guiLibrary"));
         buildFileBindings.put("physicsLibrary", getWizard().getProperty("physicsLibrary"));

@@ -55,7 +55,9 @@ import org.openide.util.NbBundle;
  * If the library is 3rd party, the artifact should contain the version number.
  * If the library is Core, then the artifact should not contain the version
  * number, as the correct jMonkeyEngine version number will be automatically
- * appended during project creation.
+ * appended during project creation. The exception is jme3-testdata, which
+ * uses its own tag (jmeTestDataTag in gradle.properties) instead of the
+ * regular jMonkeyEngine version.
  * </li>
  * <li>
  * isCoreJmeLibrary should be set to <code>true</code> if this is a core
@@ -76,6 +78,11 @@ public enum AdditionalLibrary implements TemplateLibrary {
             NbBundle.getMessage(AdditionalLibrary.class,
             "additionalLibrary.jme3-terrain.description"),
             null, "jme3-terrain",
+            null, true),
+    JME3_TESTDATA("jMonkeyEngine Test Data (jme3-testdata)",
+            NbBundle.getMessage(AdditionalLibrary.class,
+            "additionalLibrary.jme3-testdata.description"),
+            null, "jme3-testdata",
             null, true),
     HEART("Heart Library", NbBundle.getMessage(AdditionalLibrary.class,
             "additionalLibrary.heart.description"),

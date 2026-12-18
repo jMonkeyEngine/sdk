@@ -73,4 +73,12 @@ public final class TemplateVersions {
     public static String getJmeVersion() {
         return props.getProperty("jmeVersion", "3.10.0-stable");
     }
+
+    /**
+     * jme3-testdata does not follow the regular jme version scheme, it has its
+     * own tag (see jmeTestDataTag in gradle.properties).
+     */
+    public static String getJmeTestDataTag() {
+        return props.getProperty("jmeTestDataTag", "2026-10-31-3");
+    }
 }

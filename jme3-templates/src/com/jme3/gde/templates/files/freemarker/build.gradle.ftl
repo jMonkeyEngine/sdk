@@ -96,7 +96,12 @@ dependencies {
   // Additional Libraries
   <#list additionalLibraries as additionalLibrary>
   <#if additionalLibrary.isCoreJmeLibrary == true>
+  <#if additionalLibrary.artifactId == "jme3-testdata">
+  <#-- jme3-testdata uses its own tag instead of the regular jme version -->
+  implementation "${additionalLibrary.groupId}:${additionalLibrary.artifactId}:$jmeTestDataVersion"
+  <#else>
   implementation "${additionalLibrary.groupId}:${additionalLibrary.artifactId}:$jmeVer"
+  </#if>
   <#else>
   implementation "${additionalLibrary.groupId}:${additionalLibrary.artifactId}:${additionalLibrary.versionInfo.versionString}"
   </#if>
